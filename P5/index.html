@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini E-Commerce Shop | Ram Nishad</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .controls input,
+    .controls select {
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .cart-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.58rem 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cart-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .layout {
+      max-width: 1120px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .product-thumb {
+      height: 110px;
+      border-radius: 12px;
+      background: #f0fdfa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .category-tag {
+      font-size: 0.74rem;
+      color: var(--primary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .product-card h3 {
+      font-size: 1rem;
+      margin: 0.2rem 0;
+    }
+
+    .price {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 0.45rem 0 0.85rem;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 0.62rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    .cart-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem;
+      position: sticky;
+      top: 86px;
+    }
+
+    .cart-panel h2 {
+      font-size: 1.2rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.78rem;
+      cursor: pointer;
+      margin-left: 0.25rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1.08rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .btn-checkout {
+      width: 100%;
+      padding: 0.78rem;
+      border: none;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-checkout:hover {
+      background: #1e293b;
+    }
+
+    .empty-cart {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 1.25rem 0;
+    }
+
+    .checkout-msg {
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+      color: #166534;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .cart-panel {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">TechBazaar Mini Store</div>
+      <div class="controls">
+        <input type="text" id="searchInput" placeholder="Search products..." />
+        <select id="categoryFilter">
+          <option value="All">All Categories</option>
+          <option value="Audio">Audio</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Study">Study</option>
+        </select>
+        <button id="cartBadge" class="cart-btn">Cart (0)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section id="productsGrid" class="products-grid"></section>
+
+    <aside class="cart-panel" id="cartPanel">
+      <h2>Your Cart</h2>
+      <div id="cartItems" class="cart-items"></div>
+      <div class="summary-row">
+        <span>Total</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <button id="checkoutBtn" class="btn-checkout">Checkout (Demo)</button>
+      <p id="checkoutMsg" class="checkout-msg"></p>
+    </aside>
+  </main>
+
+  <footer>Built by Ram Nishad • InternCircle Project 05</footer>
+
+  <script>
+    const PRODUCTS = [
+      { id: 1, name: "Wireless Earbuds", price: 1499, category: "Audio", icon: "🎧" },
+      { id: 2, name: "Bluetooth Speaker", price: 1999, category: "Audio", icon: "🔊" },
+      { id: 3, name: "Mechanical Keyboard", price: 2499, category: "Accessories", icon: "⌨️" },
+      { id: 4, name: "Ergonomic Mouse", price: 899, category: "Accessories", icon: "🖱️" },
+      { id: 5, name: "Laptop Stand", price: 799, category: "Accessories", icon: "💻" },
+      { id: 6, name: "Smart LED Desk Lamp", price: 1299, category: "Study", icon: "💡" },
+      { id: 7, name: "USB-C Fast Hub", price: 1199, category: "Accessories", icon: "🔌" },
+      { id: 8, name: "Coding Notebook Set", price: 499, category: "Study", icon: "📓" },
+    ];
+
+    const CART_KEY = "ram_nishad_cart_v1";
+    let cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+
+    const productsGrid = document.getElementById("productsGrid");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const cartBadgeEl = document.getElementById("cartBadge");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const checkoutMsg = document.getElementById("checkoutMsg");
+
+    function saveCart() {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    }
+
+    function renderProducts() {
+      const query = searchInput.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
+
+      const filtered = PRODUCTS.filter((p) => {
+        const matchesCat = cat === "All" || p.category === cat;
+        const matchesText = p.name.toLowerCase().includes(query);
+        return matchesCat && matchesText;
+      });
+
+      productsGrid.innerHTML = filtered
+        .map(
+          (p) => `
+          <article class="product-card">
+            <div>
+              <div class="product-thumb">${p.icon}</div>
+              <span class="category-tag">${p.category}</span>
+              <h3>${p.name}</h3>
+              <div class="price">₹${p.price.toLocaleString("en-IN")}</div>
+            </div>
+            <button class="btn-add" onclick="addToCart(${p.id})">Add to Cart</button>
+          </article>
+        `
+        )
+        .join("");
+
+      if (filtered.length === 0) {
+        productsGrid.innerHTML = `<p style="color:#64748b;">No products found.</p>`;
+      }
+    }
+
+    function addToCart(productId) {
+      checkoutMsg.textContent = "";
+      const existing = cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        const product = PRODUCTS.find((p) => p.id === productId);
+        if (product) cart.push({ ...product, qty: 1 });
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function updateQty(productId, delta) {
+      const item = cart.find((c) => c.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter((c) => c.id !== productId);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter((c) => c.id !== productId);
+      saveCart();
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      cartBadgeEl.textContent = `Cart (${totalItems})`;
+      cartTotalEl.textContent = `₹${totalPrice.toLocaleString("en-IN")}`;
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = `<p class="empty-cart">Your cart is empty. Add products to begin!</p>`;
+        return;
+      }
+
+      cartItemsEl.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="cart-item">
+            <div>
+              <strong>${item.icon} ${item.name}</strong><br />
+              <span style="color:#64748b;">₹${item.price.toLocaleString("en-IN")} × ${item.qty}</span>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+              <button class="remove-btn" onclick="removeFromCart(${item.id})">✕</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    searchInput.addEventListener("input", renderProducts);
+    categoryFilter.addEventListener("change", renderProducts);
+    cartBadgeEl.addEventListener("click", () => {
+      document.getElementById("cartPanel").scrollIntoView({ behavior: "smooth" });
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) {
+        checkoutMsg.textContent = "Please add at least one item first.";
+        return;
+      }
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      checkoutMsg.textContent = `Demo order placed for ₹${total.toLocaleString("en-IN")}!`;
+      cart = [];
+      saveCart();
+      renderCart();
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
